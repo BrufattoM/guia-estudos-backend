@@ -21,12 +21,12 @@ public class VotingService {
         this.pautaRepository = pautaRepository;
     }
 
-    public void  votar(Voto voto){
+    public void votar(Voto voto){
         if (!pautaRepository.existe(voto.pautaId())){
             throw new PautaNaoEncontradaException(voto.pautaId());
         }
 
-        if (votoRepository.jaVotou(voto)){
+        if (votoRepository.jaVotou(voto.pautaId(), voto.associadoId())){
             throw new VotoJaRegistradoException(voto.associadoId(), voto.pautaId());
         }
 

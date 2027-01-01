@@ -1,4 +1,4 @@
 package br.com.brufatto.votacao.domain;
 
-public record Pauta(Long pautaId, String tituloPauta ) {
+public record Pauta(long pautaId, String tituloPauta ) {
 }

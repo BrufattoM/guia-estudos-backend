@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 public class VotoRepository {
-    private record VotoKey(Long idPauta, Long idAssociado) {}
+    private record VotoKey(Long pautaId, Long associadoId) {}
 
     private final Map<VotoKey, Voto> votos = new HashMap<>();
 
@@ -17,7 +17,7 @@ public class VotoRepository {
         votos.put(voteKey, voto);
     }
 
-    public boolean jaVotou(Voto voto){return votos.containsKey(new VotoKey(voto.pautaId(), voto.associadoId()));}
+    public boolean jaVotou(long pautaId, long associadoId){return votos.containsKey(new VotoKey(pautaId, associadoId));}
 
     public List<Voto> buscarPorPauta(Long pautaId) {
         List<Voto> votosDaPauta = new ArrayList<>();
