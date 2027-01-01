@@ -107,7 +107,7 @@ public class Main {
         IO.println("==Menu de criação de Pauta==");
 
         String titulo = "";
-        while (titulo.isEmpty()){
+        while (titulo.isBlank()){
             titulo = IO.readln("Escreva o titulo da Pauta: ");
         }
 
@@ -151,13 +151,19 @@ public class Main {
     private static long validaEntradaUsuario(String pergunta){
         boolean entradaValida = false;
         String entradaUsuario = "";
+
+        long retornoValidado = 0;
         while (!entradaValida){
             entradaUsuario = IO.readln(String.format("%s",pergunta));
-
-            if (!entradaUsuario.isEmpty() & !entradaUsuario.isBlank() & !entradaUsuario.matches("[a-z]")){
+            
+            try {
+                retornoValidado =  Long.parseLong(entradaUsuario);
                 entradaValida = true;
+            }catch (Exception e){
+                IO.println("Entrada invalida!");
             }
+
         }
-        return Long.parseLong(entradaUsuario);
+        return retornoValidado;
     }
 }
