@@ -27,7 +27,7 @@ public class Main {
             IO.println("[02] Votar em Pauta");
             IO.println("[03] Apurar Votos de uma Pauta");
             IO.println("[99] Sair do sistema");
-            opcaoSelecionadaMenu = Integer.parseInt(IO.readln("O que deseja fazer: "));
+            opcaoSelecionadaMenu = Math.toIntExact(validaEntradaUsuario("O que deseja fazer: "));
 
             switch (opcaoSelecionadaMenu){
                 case 1:
@@ -50,6 +50,10 @@ public class Main {
     }
 
     private static void votarEmPautaMenu(){
+        if (pautaRepository.buscarPautas().isEmpty()){
+            IO.println("Não há pautas a serem votadas");
+        }
+
         IO.println("==Menu de votação==");
         IO.println("Selecione a Pauta que deseja votar:");
 
@@ -57,10 +61,8 @@ public class Main {
         long pautaDesejada = 0L;
 
         while (!validOption){
-            for (Pauta pauta : pautaRepository.buscarPautas()){
-                IO.println(String.format("ID: [%d] | Titulo: [%s]", pauta.pautaId(), pauta.tituloPauta()));
-            }
-            pautaDesejada = Long.parseLong(IO.readln("Qual deseja votar: "));
+            listarPautasMenu();
+            pautaDesejada = validaEntradaUsuario("Qual deseja votar: ");
 
             if (!pautaRepository.existe(pautaDesejada)){
                 IO.println("A pauta escolhida não existe!");
@@ -71,20 +73,20 @@ public class Main {
 
 
         validOption = false;
-        Voto pretencaoDeVoto = new Voto(OpcaoVoto.SIM, 0L, 0L);
+        OpcaoVoto opcaoVoto = null;
         while (!validOption) {
             validOption = true;
             IO.println("Qual opção de voto deseja selecionar: ");
             IO.println("1 - SIM");
             IO.println("2 - NÃO");
 
-            String opcaoSelecionada = IO.readln("Opção: ");
-            switch (Integer.parseInt(opcaoSelecionada)) {
+            int opcaoSelecionada = Math.toIntExact(validaEntradaUsuario("Opção: "));
+            switch (opcaoSelecionada) {
                 case 1:
-                    pretencaoDeVoto = new Voto(OpcaoVoto.SIM, pautaDesejada, Long.parseLong(IO.readln("Qual seu numero de associado: ")));
+                    opcaoVoto = OpcaoVoto.SIM;
                     break;
                 case 2:
-                    pretencaoDeVoto = new Voto(OpcaoVoto.NAO, pautaDesejada, Long.parseLong(IO.readln("Qual seu numero de associado: ")));
+                    opcaoVoto = OpcaoVoto.NAO;
                     break;
                 default:
                     IO.println("Opção invalida");
@@ -93,6 +95,7 @@ public class Main {
 
         }
 
+        Voto pretencaoDeVoto = new Voto(opcaoVoto, pautaDesejada, validaEntradaUsuario("Qual seu numero de associado: "));
         try {
             votingService.votar(pretencaoDeVoto);
         } catch (PautaNaoEncontradaException | VotoJaRegistradoException Exception) {
@@ -102,12 +105,20 @@ public class Main {
 
     private static void criarPautaMenu(){
         IO.println("==Menu de criação de Pauta==");
-        String titulo = IO.readln("Escreva o titulo da Pauta: ");
+
+        String titulo = "";
+        while (titulo.isEmpty()){
+            titulo = IO.readln("Escreva o titulo da Pauta: ");
+        }
 
         pautaRepository.salvar(titulo);
     }
 
     private static void apurarVotosMenu(){
+        if (pautaRepository.buscarPautas().isEmpty()){
+            IO.println("Não há pautas a serem apuradas");
+        }
+
         IO.println("==Menu de apuração de votos==");
         IO.println("Selecione a Pauta que deseja apurar:");
 
@@ -115,10 +126,8 @@ public class Main {
         long pautaDesejada = 0L;
 
         while (!validOption){
-            for (Pauta pauta : pautaRepository.buscarPautas()){
-                IO.println(String.format("ID: [%d] | Titulo: [%s]", pauta.pautaId(), pauta.tituloPauta()));
-            }
-            pautaDesejada = Long.parseLong(IO.readln("Qual deseja votar: "));
+            listarPautasMenu();
+            pautaDesejada = validaEntradaUsuario("Qual deseja apurar: ");
 
             if (!pautaRepository.existe(pautaDesejada)){
                 IO.println("A pauta escolhida não existe!");
@@ -131,5 +140,24 @@ public class Main {
 
         IO.println(String.format("Votos referentes à pauta:\nVotos SIM: [%d] \nVotos NAO: [%d]", resultado.get(OpcaoVoto.SIM), resultado.get(OpcaoVoto.NAO)));
 
+    }
+
+    private static void listarPautasMenu(){
+        for (Pauta pauta : pautaRepository.buscarPautas()){
+            IO.println(String.format("ID: [%d] | Titulo: [%s]", pauta.pautaId(), pauta.tituloPauta()));
+        }
+    }
+
+    private static long validaEntradaUsuario(String pergunta){
+        boolean entradaValida = false;
+        String entradaUsuario = "";
+        while (!entradaValida){
+            entradaUsuario = IO.readln(String.format("%s",pergunta));
+
+            if (!entradaUsuario.isEmpty() & !entradaUsuario.isBlank() & !entradaUsuario.matches("[a-z]")){
+                entradaValida = true;
+            }
+        }
+        return Long.parseLong(entradaUsuario);
     }
 }
