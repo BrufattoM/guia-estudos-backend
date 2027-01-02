@@ -70,8 +70,7 @@ public class Main {
             }
         }
 
-
-
+        validOption = false;
         OpcaoVoto opcaoVoto = null;
         while (!validOption) {
             validOption = true;
