@@ -20,4 +20,8 @@ public class PautaRepository {
     public List<Pauta> buscarPautas(){
         return new ArrayList<>(pautas.values());
     }
+
+    public Pauta buscarPautaPorId(long pautaId){
+        return pautas.get(pautaId);
+    }
 }

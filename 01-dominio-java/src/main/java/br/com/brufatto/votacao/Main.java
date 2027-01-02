@@ -9,8 +9,6 @@ import br.com.brufatto.votacao.repository.PautaRepository;
 import br.com.brufatto.votacao.repository.VotoRepository;
 import br.com.brufatto.votacao.service.VotingService;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Map;
 
 public class Main {
@@ -27,7 +25,7 @@ public class Main {
             IO.println("[02] Votar em Pauta");
             IO.println("[03] Apurar Votos de uma Pauta");
             IO.println("[99] Sair do sistema");
-            opcaoSelecionadaMenu = Math.toIntExact(validaEntradaUsuario("O que deseja fazer: "));
+            opcaoSelecionadaMenu = Math.toIntExact(validaEntradaUsuario("O que deseja fazer: ", true));
 
             switch (opcaoSelecionadaMenu){
                 case 1:
@@ -52,6 +50,7 @@ public class Main {
     private static void votarEmPautaMenu(){
         if (pautaRepository.buscarPautas().isEmpty()){
             IO.println("Não há pautas a serem votadas");
+            return;
         }
 
         IO.println("==Menu de votação==");
@@ -62,7 +61,7 @@ public class Main {
 
         while (!validOption){
             listarPautasMenu();
-            pautaDesejada = validaEntradaUsuario("Qual deseja votar: ");
+            pautaDesejada = validaEntradaUsuario("Qual deseja votar: ", false);
 
             if (!pautaRepository.existe(pautaDesejada)){
                 IO.println("A pauta escolhida não existe!");
@@ -72,7 +71,7 @@ public class Main {
         }
 
 
-        validOption = false;
+
         OpcaoVoto opcaoVoto = null;
         while (!validOption) {
             validOption = true;
@@ -80,7 +79,7 @@ public class Main {
             IO.println("1 - SIM");
             IO.println("2 - NÃO");
 
-            int opcaoSelecionada = Math.toIntExact(validaEntradaUsuario("Opção: "));
+            int opcaoSelecionada = Math.toIntExact(validaEntradaUsuario("Opção: ", true));
             switch (opcaoSelecionada) {
                 case 1:
                     opcaoVoto = OpcaoVoto.SIM;
@@ -95,7 +94,7 @@ public class Main {
 
         }
 
-        Voto pretencaoDeVoto = new Voto(opcaoVoto, pautaDesejada, validaEntradaUsuario("Qual seu numero de associado: "));
+        Voto pretencaoDeVoto = new Voto(opcaoVoto, pautaDesejada, validaEntradaUsuario("Qual seu numero de associado: ", false));
         try {
             votingService.votar(pretencaoDeVoto);
         } catch (PautaNaoEncontradaException | VotoJaRegistradoException Exception) {
@@ -117,6 +116,7 @@ public class Main {
     private static void apurarVotosMenu(){
         if (pautaRepository.buscarPautas().isEmpty()){
             IO.println("Não há pautas a serem apuradas");
+            return;
         }
 
         IO.println("==Menu de apuração de votos==");
@@ -127,7 +127,7 @@ public class Main {
 
         while (!validOption){
             listarPautasMenu();
-            pautaDesejada = validaEntradaUsuario("Qual deseja apurar: ");
+            pautaDesejada = validaEntradaUsuario("Qual deseja apurar: ", false);
 
             if (!pautaRepository.existe(pautaDesejada)){
                 IO.println("A pauta escolhida não existe!");
@@ -137,8 +137,8 @@ public class Main {
         }
 
         Map<OpcaoVoto, Integer> resultado = votingService.apurar(pautaDesejada);
-
-        IO.println(String.format("Votos referentes à pauta:\nVotos SIM: [%d] \nVotos NAO: [%d]", resultado.get(OpcaoVoto.SIM), resultado.get(OpcaoVoto.NAO)));
+        Pauta pauta = pautaRepository.buscarPautaPorId(pautaDesejada);
+        IO.println(String.format("Votos referentes à pauta [%s]:\nVotos SIM: [%d] \nVotos NAO: [%d]", pauta.tituloPauta(), resultado.get(OpcaoVoto.SIM), resultado.get(OpcaoVoto.NAO)));
 
     }
 
@@ -148,16 +148,19 @@ public class Main {
         }
     }
 
-    private static long validaEntradaUsuario(String pergunta){
+    private static long validaEntradaUsuario(String pergunta, boolean paraMenu){
         boolean entradaValida = false;
         String entradaUsuario = "";
 
         long retornoValidado = 0;
         while (!entradaValida){
             entradaUsuario = IO.readln(String.format("%s",pergunta));
-            
+
             try {
-                retornoValidado =  Long.parseLong(entradaUsuario);
+                retornoValidado =  Long.parseLong(entradaUsuario.trim());
+                if (paraMenu && Integer.MAX_VALUE<retornoValidado){
+                    retornoValidado = Integer.MAX_VALUE;
+                }
                 entradaValida = true;
             }catch (Exception e){
                 IO.println("Entrada invalida!");
